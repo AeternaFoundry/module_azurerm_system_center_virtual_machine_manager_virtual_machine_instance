@@ -56,5 +56,15 @@ resource "azurerm_system_center_virtual_machine_manager_virtual_machine_instance
       vhd_type                = storage_disk.value.vhd_type
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

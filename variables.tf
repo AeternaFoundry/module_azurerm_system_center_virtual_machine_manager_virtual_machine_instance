@@ -92,10 +92,50 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.system_center_virtual_machine_manager_virtual_machine_instances : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.scoped_resource_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.system_center_virtual_machine_manager_virtual_machine_instances : (
         v.infrastructure.checkpoint_type == null || (contains(["Disabled", "Production", "ProductionOnly", "Standard"], v.infrastructure.checkpoint_type))
       )
     ])
-    error_message = "must be one of: Disabled, Production, ProductionOnly, Standard"
+    error_message = "must be one of: \"Disabled\", \"Production\", \"ProductionOnly\", \"Standard\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.system_center_virtual_machine_manager_virtual_machine_instances : (
+        v.infrastructure.system_center_virtual_machine_manager_cloud_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.infrastructure.system_center_virtual_machine_manager_cloud_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.system_center_virtual_machine_manager_virtual_machine_instances : (
+        v.infrastructure.system_center_virtual_machine_manager_inventory_item_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.infrastructure.system_center_virtual_machine_manager_inventory_item_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.system_center_virtual_machine_manager_virtual_machine_instances : (
+        v.infrastructure.system_center_virtual_machine_manager_template_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.infrastructure.system_center_virtual_machine_manager_template_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.system_center_virtual_machine_manager_virtual_machine_instances : (
+        v.infrastructure.system_center_virtual_machine_manager_virtual_machine_server_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.infrastructure.system_center_virtual_machine_manager_virtual_machine_server_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -140,10 +180,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.system_center_virtual_machine_manager_virtual_machine_instances : (
+        v.network_interface == null || alltrue([for item in v.network_interface : (item.virtual_network_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.virtual_network_id))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.system_center_virtual_machine_manager_virtual_machine_instances : (
         v.network_interface == null || alltrue([for item in v.network_interface : (item.ipv4_address_type == null || (contains(["Dynamic", "Static"], item.ipv4_address_type)))])
       )
     ])
-    error_message = "must be one of: Dynamic, Static"
+    error_message = "must be one of: \"Dynamic\", \"Static\""
   }
   validation {
     condition = alltrue([
@@ -151,7 +199,7 @@ EOT
         v.network_interface == null || alltrue([for item in v.network_interface : (item.ipv6_address_type == null || (contains(["Dynamic", "Static"], item.ipv6_address_type)))])
       )
     ])
-    error_message = "must be one of: Dynamic, Static"
+    error_message = "must be one of: \"Dynamic\", \"Static\""
   }
   validation {
     condition = alltrue([
@@ -159,7 +207,7 @@ EOT
         v.network_interface == null || alltrue([for item in v.network_interface : (item.mac_address_type == null || (contains(["Dynamic", "Static"], item.mac_address_type)))])
       )
     ])
-    error_message = "must be one of: Dynamic, Static"
+    error_message = "must be one of: \"Dynamic\", \"Static\""
   }
   validation {
     condition = alltrue([
@@ -191,7 +239,7 @@ EOT
         v.storage_disk == null || alltrue([for item in v.storage_disk : (item.bus_type == null || (contains(["IDE", "SCSI"], item.bus_type)))])
       )
     ])
-    error_message = "must be one of: IDE, SCSI"
+    error_message = "must be one of: \"IDE\", \"SCSI\""
   }
   validation {
     condition = alltrue([
@@ -239,8 +287,16 @@ EOT
         v.storage_disk == null || alltrue([for item in v.storage_disk : (item.vhd_type == null || (contains(["Dynamic", "Fixed"], item.vhd_type)))])
       )
     ])
-    error_message = "must be one of: Dynamic, Fixed"
+    error_message = "must be one of: \"Dynamic\", \"Fixed\""
   }
-  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.system_center_virtual_machine_manager_virtual_machine_instances : (
+        v.system_center_virtual_machine_manager_availability_set_ids == null || (alltrue([for x in v.system_center_virtual_machine_manager_availability_set_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
